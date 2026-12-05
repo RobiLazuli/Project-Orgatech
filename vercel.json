@@ -3,6 +3,10 @@
   "services": {
     "frontend": {
       "root": "frontend/",
+      "framework": null,
+      "installCommand": "npm install",
+      "buildCommand": "npm run build",
+      "outputDirectory": "build",
       "rewrites": [
         { "source": "/(.*)", "destination": "/index.html" }
       ]
@@ -13,7 +17,13 @@
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": { "service": "backend" } },
-    { "source": "/(.*)", "destination": { "service": "frontend" } }
+    {
+      "source": "/api/(.*)",
+      "destination": { "service": "backend" }
+    },
+    {
+      "source": "/(.*)",
+      "destination": { "service": "frontend" }
+    }
   ]
 }
