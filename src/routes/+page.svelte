@@ -92,7 +92,7 @@
     catch(e){error=e instanceof Error?e.message:'Gagal membuat akun.';} finally{busy=false;}
   }
   function fmt(value:string) { return new Date(value.replace(' ','T')+'+07:00').toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}); }
-  onMount(load);
+  onMount(() => { void load(); });
 </script>
 
 <svelte:head>
