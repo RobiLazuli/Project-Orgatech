@@ -78,7 +78,9 @@
   }
   async function markAttendance(id:number,status:string) {
     error=''; message='';
-    try { await api('/activities/'+id+'/attendance',{method:'POST',body:JSON.stringify({status,note:status==='present'?'Hadir melalui portal Orgatech':''})}); await refreshPrivate(); message='Presensi berhasil dicatat.'; }
+    const note = status === 'present' ? 'Hadir melalui portal Orgatech' : (window.prompt(status === 'sick' ? 'Masukkan keterangan sakit:' : 'Masukkan alasan izin:') || '').trim();
+    if (!note) return;
+    try { await api('/activities/'+id+'/attendance',{method:'POST',body:JSON.stringify({status,note})}); await refreshPrivate(); message='Presensi berhasil dicatat.'; }
     catch(e){error=e instanceof Error?e.message:'Presensi gagal.';}
   }
   async function createAnnouncement() {
