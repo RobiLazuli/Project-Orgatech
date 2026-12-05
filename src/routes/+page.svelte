@@ -170,7 +170,8 @@
         <div class="flex flex-wrap items-end justify-between gap-3"><div><p class="text-sm font-semibold text-blue-600">DASHBOARD</p><h2 class="mt-1 text-3xl font-extrabold">Halo, {user.name.split(' ')[0]}!</h2><p class="mt-1 text-sm text-slate-500">Berikut informasi kegiatan organisasi.</p></div><button class="btn-outline" onclick={refreshPrivate}><RefreshCw size={16}/> Segarkan</button></div>
         <nav class="mt-6 flex flex-wrap gap-2">
           {#each [{id:'overview',label:'Ringkasan',icon:ClipboardList},{id:'activities',label:'Kegiatan & Presensi',icon:CalendarDays},{id:'announcements',label:'Pengumuman',icon:Megaphone},...(user.role==='admin'?[{id:'members',label:'Anggota',icon:Users},{id:'manage',label:'Kelola',icon:Plus}]:[])] as item}
-            <button class:active-tab={tab===item.id} class="tab-btn" onclick={()=>tab=item.id}><item.icon size={16}/>{item.label}</button>
+            {@const TabIcon = item.icon}
+            <button class:active-tab={tab===item.id} class="tab-btn" onclick={()=>tab=item.id}><TabIcon size={16}/>{item.label}</button>
           {/each}
         </nav>
         {#if tab==='overview'}
