@@ -16,9 +16,9 @@ Vercel Services berstatus Beta. Pada project settings, set Framework Preset menj
 
 Vercel tidak menjalankan MySQL dari Docker Compose. Siapkan MySQL eksternal yang menerima koneksi dari Vercel. Gunakan hostname, port, nama DB, user, dan password dari provider; jangan memakai hostname Docker `db`.
 
-## Environment Variables
+## Environment Variables (wajib sebelum test)
 
-Tambahkan di Vercel Project Settings → Environment Variables:
+Tambahkan pada Vercel Project Settings → Environment Variables untuk **Production**, dan juga Preview bila ingin mencoba preview deployment:
 
 - `APP_ENV=production`
 - `SECRET_KEY`: nilai acak kuat, minimal 32 karakter
@@ -33,6 +33,8 @@ Tambahkan di Vercel Project Settings → Environment Variables:
 - `ORG_NAME`, `ORG_DESCRIPTION`, `ORG_CONTACT_EMAIL`, `ORG_ADDRESS`
 
 Gunakan `backend/.env.vercel.example` sebagai daftar variabel. Jangan commit nilai rahasia. `MYSQL_ROOT_PASSWORD` tidak dipakai oleh deployment Vercel.
+
+**Penting:** `backend/orgatech/__init__.py` memvalidasi `SECRET_KEY` saat Flask app dibuat. Jika `APP_ENV=production` (default) dan `SECRET_KEY` kosong atau kurang dari 32 karakter, proses Python gagal saat import dan request ke backend dapat menampilkan `500 FUNCTION_INVOCATION_FAILED`. Masukkan `SECRET_KEY` terlebih dahulu, lalu redeploy.
 
 ## Migrasi database satu kali
 
@@ -53,14 +55,15 @@ python -m orgatech.migrate
 
 Jalankan migrasi satu kali pada database baru, bukan pada setiap request/cold start. Jangan unggah `.env.local` ke Git.
 
-## Pengujian
+## Pengujian dan diagnosis
 
 1. Buka halaman publik.
-2. Buka `/api/health`; respons yang diharapkan `status: ok` dan `database: connected`.
-3. Login sebagai admin.
-4. Buat anggota, kegiatan, dan pengumuman.
-5. Login sebagai anggota dan uji presensi Hadir/Izin/Sakit.
-6. Muat ulang halaman dan pastikan data tersimpan.
+2. Buka `/api/health`; respons normal adalah `status: ok` dan `database: connected`.
+3. Jika muncul `500 FUNCTION_INVOCATION_FAILED`, periksa Logs di dashboard Vercel. Cari exception pertama untuk request yang gagal. Pastikan `SECRET_KEY` tersedia di environment deployment dan panjangnya minimal 32 karakter.
+4. Jika `/api/health` membalas HTTP 503 dengan `database: unavailable`, fungsi Flask sudah berjalan tetapi koneksi MySQL belum berhasil. Periksa DB host, port, user, password, akses jaringan, dan TLS dari provider.
+5. Login sebagai admin, buat anggota/kegiatan/pengumuman, lalu uji presensi Hadir/Izin/Sakit.
+
+Runtime Logs berada di Project → Logs. Filter berdasarkan domain deployment dan waktu request. Simpan exception lengkap dan request ID untuk diagnosis.
 
 ## Batasan
 
