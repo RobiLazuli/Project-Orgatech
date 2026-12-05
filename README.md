@@ -2,6 +2,19 @@
 
 Portal informasi, kegiatan, manajemen anggota, pengumuman, dan presensi untuk OSIS atau Karang Taruna.
 
+## Deployment Vercel (branch `vercel-deploy`)
+
+Branch ini menambahkan konfigurasi Vercel Services tanpa menghapus susunan Docker pada repository utama.
+
+- Frontend SvelteKit berada di `frontend/`.
+- Backend Flask + Python 3.12 berada di `backend/`.
+- Permintaan `/api/*` diarahkan ke backend Flask melalui `vercel.json`.
+- Database tetap MySQL eksternal; Vercel tidak menjalankan service database dari Docker Compose.
+
+Ikuti panduan lengkap di [docs/VERCEL_DEPLOYMENT.md](docs/VERCEL_DEPLOYMENT.md). Root Directory Vercel harus tetap `./` dan branch yang dipilih adalah `vercel-deploy`.
+
+> Vercel Services masih berstatus Beta. Siapkan database MySQL eksternal dan Environment Variables sebelum deploy.
+
 ## Fitur saat ini
 
 - Halaman publik berisi profil organisasi, pengumuman publik, dan agenda kegiatan.
@@ -17,35 +30,32 @@ Portal informasi, kegiatan, manajemen anggota, pengumuman, dan presensi untuk OS
 - Frontend: SvelteKit 2, Svelte 5, TypeScript, Tailwind CSS v4.
 - Backend: Flask + Gunicorn.
 - Database: MySQL 8.4.
-- Satu container aplikasi: frontend statis dan API Flask dilayani dari port 8000.
-- Dokploy/Traefik meneruskan trafik ke container aplikasi; MySQL tetap pada jaringan internal.
+- Deployment Docker lokal: satu container aplikasi dan satu service MySQL.
+- Deployment Vercel pada branch ini: dua Vercel Services (frontend statis dan backend Flask) serta MySQL eksternal.
 
 ## Build dengan Docker
 
-Dockerfile di root repository membangun frontend SvelteKit lalu menyalin hasilnya ke image Flask. Di Dokploy gunakan:
-- Build type: **Dockerfile**
-- Dockerfile path: `Dockerfile`
-- Build context: `.`
-- Application port: `8000`
+Untuk pengujian lokal pada root repository:
 
-Jangan mengubah build context menjadi subfolder.
+```bash
+docker compose up -d --build
+```
+
+Dockerfile di root membangun frontend SvelteKit lalu menyalinnya ke image Flask. Di konfigurasi Docker Compose, MySQL hanya dapat diakses dari jaringan internal.
 
 ## Environment variables
 
-Salin nilai dari `.env.example` ke Environment aplikasi Dokploy, lalu ganti semua nilai contoh:
+Salin nilai dari `.env.example` untuk Docker Compose lokal. Untuk deployment Vercel, gunakan template `backend/.env.vercel.example` sebagai daftar variabel dan simpan nilai sebenarnya di Vercel Project Settings.
 
-- `APP_ENV=production`
+Variabel penting:
 - `SECRET_KEY`: string acak minimal 32 karakter.
-- `DB_HOST`: Internal Host dari service MySQL di Dokploy.
-- `DB_PORT=3306`, `DB_NAME=orgatech`, `DB_USER=orgatech`.
-- `DB_PASSWORD`: password user database MySQL.
-- `ADMIN_EMAIL`, `ADMIN_PASSWORD` (minimal 8 karakter), `ADMIN_NAME`: akun pengurus pertama.
-- `COOKIE_SECURE=true` saat situs sudah diakses melalui HTTPS.
-- `TRUST_PROXY=true` bila aplikasi berada di belakang satu reverse proxy.
+- `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`: koneksi MySQL.
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`: admin awal.
+- `COOKIE_SECURE=true` untuk HTTPS.
+- `TRUST_PROXY=true` bila berada di belakang reverse proxy.
 - `APP_TIMEZONE=Asia/Jakarta`.
-- `ORG_NAME`, `ORG_DESCRIPTION`, `ORG_CONTACT_EMAIL`, `ORG_ADDRESS`: profil organisasi.
 
-Migrasi tabel dijalankan otomatis sebelum Gunicorn dimulai. Akun admin pertama hanya dibuat jika database belum memiliki admin; deploy berikutnya tidak mengganti password admin yang sudah ada. Simpan password admin dan database dengan aman.
+Migrasi tabel berada di `backend/migrations/001_init.sql`. Untuk MySQL baru, jalankan `python -m orgatech.migrate` dari direktori `backend/` dengan Environment Variables yang sesuai.
 
 ## Database
 
@@ -54,7 +64,7 @@ Skema ada di `backend/migrations/001_init.sql`. Tabel utama: `users`, `activitie
 ## Pengujian setelah deploy
 
 1. Buka `/api/health`; hasil normal berisi status `ok` dan database `connected`.
-2. Login menggunakan `ADMIN_EMAIL` dan `ADMIN_PASSWORD`.
+2. Login menggunakan akun admin.
 3. Buat akun anggota melalui tab Kelola.
 4. Tambahkan kegiatan dengan waktu mulai dan selesai.
 5. Login sebagai anggota, buka Kegiatan & Presensi, lalu uji Hadir/Izin/Sakit.

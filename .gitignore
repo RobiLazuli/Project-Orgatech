@@ -1,12 +1,16 @@
 node_modules
 /build
 /.svelte-kit
+/frontend/build
+/frontend/.svelte-kit
+/.vercel
+/backend/.venv
 
 .env
 .env.*
 !.env.example
-.DS_Store
 
+.DS_Store
 __pycache__/
 .pytest_cache/
 .venv/
