@@ -1,0 +1,12 @@
+node_modules
+/build
+/.svelte-kit
+
+.env
+.env.*
+!.env.example
+.DS_Store
+
+__pycache__/
+.pytest_cache/
+.venv/
